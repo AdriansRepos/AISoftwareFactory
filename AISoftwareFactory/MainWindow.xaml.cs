@@ -26,7 +26,6 @@ namespace AISoftwareFactory
         public ObservableCollection<ChatZprava> ChatZpravy { get; } = [];
         public ObservableCollection<KrokPlanuPolozka> PolozkyPlanu { get; } = [];
 
-        private readonly RagEngine _ragEngine = new();
         private readonly WorkspaceService _workspaceService = new();
         private readonly FactoryOrchestrator _tovarniOrchestrator = new();
         private readonly List<OllamaMessage> _historieKonverzace = [];
@@ -34,7 +33,6 @@ namespace AISoftwareFactory
         private WorkspaceInfo? _aktualniWorkspace;
         private FactoryPlans? _aktualniPlan;
         private string? _vybranySouborCesta;
-        private CancellationTokenSource? _indexaceCts;
 
         [DllImport("dwmapi.dll", CharSet = CharSet.Unicode, PreserveSig = false)]
         private static extern void DwmSetWindowAttribute(nint hwnd, int attribute, ref int pvAttribute, int cbAttribute);
@@ -44,8 +42,6 @@ namespace AISoftwareFactory
             InitializeComponent();
             ItemsChat.ItemsSource = ChatZpravy;
             LstKrokyPlanu.ItemsSource = PolozkyPlanu;
-            _ragEngine.NactiIndexZDisku(status => Dispatcher.Invoke(() => TxtStatusIndexu.Text = status));
-            ObnovSeznamVyindexovanychSlozek();
         }
 
         private void Window_Loaded(object sender, RoutedEventArgs e)
@@ -63,17 +59,6 @@ namespace AISoftwareFactory
             {
                 int useImmersiveDarkMode = tmavyRezim ? 1 : 0;
                 DwmSetWindowAttribute(handle, 20, ref useImmersiveDarkMode, sizeof(int));
-            }
-        }
-
-        private void ObnovSeznamVyindexovanychSlozek()
-        {
-            LstVyindexovaneSlozky.Items.Clear();
-
-            List<string> vyindexovaneSlozky = _ragEngine.ZiskejSeznamVyindexovanychSlozek();
-            foreach (string slozka in vyindexovaneSlozky)
-            {
-                LstVyindexovaneSlozky.Items.Add(slozka);
             }
         }
 
@@ -133,7 +118,6 @@ namespace AISoftwareFactory
                     ModelSef,
                     _aktualniWorkspace,
                     zadani,
-                    _ragEngine,
                     chunk => Dispatcher.Invoke(() =>
                     {
                         bublina.Text += chunk;
@@ -323,31 +307,7 @@ namespace AISoftwareFactory
 
         #endregion
 
-        #region --- SPRÁVA SLOŽEK A INDEXACE ---
-
-        private void BtnPridatSlozkuDoSeznamu_Click(object sender, RoutedEventArgs e)
-        {
-            if (LstSlozky.Items.Count >= 10)
-            {
-                MessageBox.Show("Můžete přidat maximálně 10 složek do seznamu k indexaci.", "Limit dosažen", MessageBoxButton.OK, MessageBoxImage.Warning);
-                return;
-            }
-
-            OpenFolderDialog dialog = new() { Title = "Vyberte složku pro indexaci" };
-            if (dialog.ShowDialog() == true)
-            {
-                string novaSlozka = dialog.FolderName;
-
-                if (LstSlozky.Items.Contains(novaSlozka))
-                {
-                    MessageBox.Show("Tato složka už ve frontě k indexaci čeká.", "Duplicita", MessageBoxButton.OK, MessageBoxImage.Information);
-                }
-                else
-                {
-                    LstSlozky.Items.Add(novaSlozka);
-                }
-            }
-        }
+        #region --- VZHLED ---
 
         private void CboRezim_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
@@ -385,96 +345,6 @@ namespace AISoftwareFactory
             }
         }
 
-        private void BtnOdebratSlozkuZeSeznamu_Click(object sender, RoutedEventArgs e)
-        {
-            if (LstSlozky.SelectedItem != null)
-            {
-                LstSlozky.Items.Remove(LstSlozky.SelectedItem);
-            }
-            else
-            {
-                MessageBox.Show("Vyberte složku ze seznamu, kterou chcete odebrat.", "Upozornění", MessageBoxButton.OK, MessageBoxImage.Information);
-            }
-        }
-
-        private async void BtnPridatDoIndexu_Click(object sender, RoutedEventArgs e) => await SpustIndexaciAsync(vycistitBazi: false);
-
-        private async void BtnVycistitAIndexovat_Click(object sender, RoutedEventArgs e)
-        {
-            MessageBoxResult res = MessageBox.Show("Opravdu chcete vyčistit celou dosavadní RAG databázi a vytvořit index znova?", "Potvrzení vyčištění", MessageBoxButton.YesNo, MessageBoxImage.Question);
-            if (res == MessageBoxResult.Yes)
-            {
-                await SpustIndexaciAsync(vycistitBazi: true);
-            }
-        }
-
-        private async Task SpustIndexaciAsync(bool vycistitBazi)
-        {
-            if (LstSlozky.Items.Count == 0 && !vycistitBazi)
-            {
-                MessageBox.Show("Seznam složek k indexaci je prázdný. Přidejte prosím alespoň jednu složku.", "Chybí složky", MessageBoxButton.OK, MessageBoxImage.Warning);
-                return;
-            }
-
-            _indexaceCts = new CancellationTokenSource();
-            BtnZrusitIndexaci.Visibility = Visibility.Visible;
-            NastavPrvkyAktivni(false);
-
-            try
-            {
-                List<string> slozkyKeZpracovani = [.. LstSlozky.Items.Cast<string>()];
-
-                await _ragEngine.SpustIndexaciSlozekAsync(
-                    Client,
-                    slozkyKeZpracovani,
-                    vycistitBazi,
-                    status => Dispatcher.Invoke(() => TxtStatusIndexu.Text = status),
-                    cancellationToken: _indexaceCts.Token
-                );
-
-                foreach (string slozka in slozkyKeZpracovani)
-                {
-                    if (!LstVyindexovaneSlozky.Items.Contains(slozka))
-                    {
-                        LstVyindexovaneSlozky.Items.Add(slozka);
-                    }
-                }
-
-                LstSlozky.Items.Clear();
-
-                MessageBox.Show($"Indexace dokončena a uložena!\nCelkem chunků v bázi: {_ragEngine.Count}", "RAG Připraven", MessageBoxButton.OK, MessageBoxImage.Information);
-            }
-            catch (OperationCanceledException)
-            {
-                TxtStatusIndexu.Text = "⏸️ Indexace pozastavena. Zpracovaná data zůstávají uložena.";
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Při indexaci došlo k chybě: {ex.Message}", "Chyba", MessageBoxButton.OK, MessageBoxImage.Error);
-            }
-            finally
-            {
-                BtnZrusitIndexaci.Visibility = Visibility.Collapsed;
-                _indexaceCts?.Dispose();
-                _indexaceCts = null;
-                ObnovSeznamVyindexovanychSlozek();
-                NastavPrvkyAktivni(true);
-            }
-        }
-
-        private void BtnZrusitIndexaci_Click(object sender, RoutedEventArgs e)
-        {
-            _indexaceCts?.Cancel();
-        }
-
-        private void NastavPrvkyAktivni(bool aktivni)
-        {
-            BtnPridatDoIndexu.IsEnabled = aktivni;
-            BtnVycistitAIndexovat.IsEnabled = aktivni;
-            BtnPridatSlozkuDoSeznamu.IsEnabled = aktivni;
-            BtnOdebratSlozkuZeSeznamu.IsEnabled = aktivni;
-        }
-
         #endregion
 
         #region --- PRÁCE SE SOUBORY A ODESÍLÁNÍ DOTAZŮ ---
@@ -483,7 +353,7 @@ namespace AISoftwareFactory
         {
             OpenFileDialog openFileDialog = new()
             {
-                Filter = "Podporované soubory (*.pdf;*.docx;*.txt;*.png;*.jpg;*.jpeg;*.bmp)|*.pdf;*.docx;*.txt;*.png;*.jpg;*.jpeg;*.bmp|Všechny soubory (*.*)|*.*"
+                Filter = "Obrázky (*.png;*.jpg;*.jpeg;*.bmp)|*.png;*.jpg;*.jpeg;*.bmp|Všechny soubory (*.*)|*.*"
             };
 
             if (openFileDialog.ShowDialog() == true)
@@ -561,24 +431,6 @@ namespace AISoftwareFactory
             StringBuilder kontextBuilder = new();
             List<string>? obrazkyBase64 = null;
 
-            bool mameRagKontext = false;
-            if (_ragEngine.Count > 0)
-            {
-                List<TextChunk> nejlepsiChunky = await _ragEngine.VyhledejRelevantniChunkyAsync(Client, dotaz);
-                if (nejlepsiChunky.Count > 0)
-                {
-                    mameRagKontext = true;
-                    kontextBuilder.AppendLine("🔍 [Relevantní kód / poznámky z vaší báze]:");
-                    foreach (TextChunk chunk in nejlepsiChunky)
-                    {
-                        kontextBuilder.AppendLine($"--- Soubor: {Path.GetFileName(chunk.NázevSouboru)} ---");
-                        kontextBuilder.AppendLine(chunk.Obsah);
-                    }
-
-                    kontextBuilder.AppendLine();
-                }
-            }
-
             if (!string.IsNullOrEmpty(_vybranySouborCesta) && File.Exists(_vybranySouborCesta))
             {
                 if (DocumentReader.JeObrazek(_vybranySouborCesta))
@@ -592,7 +444,7 @@ namespace AISoftwareFactory
                     string obsah = DocumentReader.NactiObsahSouboru(_vybranySouborCesta);
                     if (!string.IsNullOrWhiteSpace(obsah))
                     {
-                        kontextBuilder.AppendLine($"📄 [Připojený dokument {Path.GetFileName(_vybranySouborCesta)}]:\n{obsah}\n");
+                        kontextBuilder.AppendLine($"📄 [Připojený soubor {Path.GetFileName(_vybranySouborCesta)}]:\n{obsah}\n");
                     }
                 }
             }
@@ -627,7 +479,7 @@ namespace AISoftwareFactory
                         bublinaOdpovedi.Text += chunk;
                         ScrollChat.ScrollToBottom();
                     }),
-                    mameRagKontext: mameRagKontext
+                    mameRagKontext: false
                 );
 
                 _historieKonverzace.Add(new OllamaMessage { Role = "assistant", Content = celaOdpoved.ToString() });
