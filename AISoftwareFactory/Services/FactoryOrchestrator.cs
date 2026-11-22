@@ -21,7 +21,9 @@ public class FactoryOrchestrator
 {
     private static readonly JsonSerializerOptions JsonVystupniNastaveni = new()
     {
-        PropertyNameCaseInsensitive = true
+        PropertyNameCaseInsensitive = true,
+        AllowTrailingCommas = true,
+        ReadCommentHandling = JsonCommentHandling.Skip
     };
 
     private static readonly HashSet<string> KlicovaSlovaCSharp = new(StringComparer.Ordinal)
@@ -73,12 +75,12 @@ public class FactoryOrchestrator
             - TVRDĚ ZAKÁZÁNO v této fázi vypisovat upravený C# kód, kódové bloky ```csharp nebo celé tělo metody. Vrať POUZE plánovací JSON se shrnutím analýzy a seznamem kroků.
             1. V "Kroky" používej POUZE existující relativní cesty ze seznamu "Dostupné soubory v projektu" pro úpravy stávajících souborů. Akci "Vytvorit" smíš použít POUZE tehdy, když vytvoření nového souboru výslovně vyplývá ze zadání a daná funkčnost v žádném existujícím souboru projektu neexistuje.
             2. Pokud zadání zmiňuje soubor, který v projektu neexistuje nebo se hledaná logika nachází v jiném souboru, MUSÍŠ to výslovně uvést v "ShrnutiAnalyzy": uveď přesný název/cestu ze zadání (včetně toho, že v projektu chybí nebo neodpovídá) A zároveň uveď přesný název a relativní cestu skutečného souboru v projektu.
-            3. ZAKÁZÁNO plánovat přesouvání existující logiky, přejmenovávání veřejných/interních metod nebo přepisování celých tříd bez výslovného požadavku v zadání.
-            4. ZAKÁZÁNO plánovat cizí prvky, domény nebo zástupné stuby, které nejsou v projektu a zadání (např. hp, mana, cizí třídy či metody z úryvků mimo projekt).
-            5. ZAKÁZÁNO přebírat z jiných souborů prvky, které odporují reálnému kódu projektu nebo zadání.
-            6. GRAMATIKA A TERMINOLOGIE V ČEŠTINĚ: Všechny texty v "ShrnutiAnalyzy" i "Popis" MUSÍ být napsány gramaticky správnou, srozumitelnou a věcně přesnou češtinou (správné rody, shoda podmětu s přísudkem, bez překlepů a bez záměny pojmů – např. neplést odhazovací balíček/kopu se stolem).
+            3. ZAKÁZÁNO plánovat přesouvání existující logiky, přejmenovávání veřejných/interních/privátních metod nebo přepisování celých tříd bez výslovného požadavku v zadání.
+            4. ZAKÁZÁNO plánovat cizí prvky, domény nebo zástupné stuby, které nejsou v načteném projektu a zadání.
+            5. ZAKÁZÁNO přebírat z jiných souborů nebo cizích kontextů prvky, které odporují reálnému kódu projektu nebo zadání.
+            6. GRAMATIKA A TERMINOLOGIE V ČEŠTINĚ: Všechny texty v "ShrnutiAnalyzy" i "Popis" MUSÍ být napsány gramaticky správnou, srozumitelnou a věcně přesnou češtinou (správné rody, shoda podmětu s přísudkem, bez překlepů a bez záměny pojmů).
             7. ZAKÁZÁNO vymýšlet si neexistující soubory jako záchranné řešení, když úkol lze splnit v existujícím souboru.
-            8. Kdekoliv to jde, cíl kroku zúž na konkrétní metodu nebo blok místo přepisování celého souboru.
+            8. Kdekoliv to jde, cíl kroku zúž na konkrétní metodu (např. uveď přesný název metody se závorkami) nebo blok místo přepisování celého souboru.
 
             Vytvoř strukturovaný plán úprav po jednotlivých souborech.
             Odpověz POUZE platným JSON objektem v tomto tvaru:
@@ -151,14 +153,14 @@ public class FactoryOrchestrator
         if (!string.IsNullOrWhiteSpace(zadaniOdSefa))
         {
             promptBuilder.AppendLine();
-            promptBuilder.AppendLine("Zadání a instrukce od šéfa (qwen2.5:7b):");
+            promptBuilder.AppendLine("Zadání a instrukce od šéfa:");
             promptBuilder.AppendLine(zadaniOdSefa);
         }
 
         if (!string.IsNullOrWhiteSpace(jazykovePokyny))
         {
             promptBuilder.AppendLine();
-            promptBuilder.AppendLine("Jazykové a terminologické pokyny (gemma2:9b):");
+            promptBuilder.AppendLine("Jazykové a terminologické pokyny:");
             promptBuilder.AppendLine(jazykovePokyny);
         }
 
@@ -189,22 +191,22 @@ public class FactoryOrchestrator
             if (povinnaVolani.Count > 0)
             {
                 promptBuilder.AppendLine();
-                promptBuilder.AppendLine($"Existující volání pomocných metod uvnitř {cilovaMetoda} (NESMÍ zmizet, pokud zadání výslovně nenařizuje jejich smazání): {string.Join(", ", povinnaVolani)}");
+                promptBuilder.AppendLine($"Existující volání metod uvnitř {cilovaMetoda} (NESMÍ zmizet, pokud zadání výslovně nenařizuje jejich smazání): {string.Join(", ", povinnaVolani)}");
             }
 
             if (povinneIdentifikatory.Count > 0)
             {
-                promptBuilder.AppendLine($"Existující názvy proměnných a polí v metodě (ZACHOVEJ přesně bez přejmenování): {string.Join(", ", povinneIdentifikatory.Take(35))}");
+                promptBuilder.AppendLine($"Existující názvy proměnných, polí a identifikátorů v metodě (ZACHOVEJ přesně bez přejmenování): {string.Join(", ", povinneIdentifikatory.Take(35))}");
             }
 
             promptBuilder.AppendLine();
             promptBuilder.AppendLine("REŽIM RLHF — POUZE ÚPRAVA VYBRANÉ METODY (BEZ CELÉHO SOUBORU):");
-            promptBuilder.AppendLine("- Vrať POUZE upravenou metodu (nebo přidaný kód/metodu) přesně podle 'Popis kroku'. TVRDĚ ZAKÁZÁNO vracet celý soubor, namespace, deklaraci třídy, jinou metodu nebo kostru souboru.");
-            promptBuilder.AppendLine("- TVRDÝ ZÁKAZ přejmenovávat třídu (např. na CardGame), měnit namespace, vymýšlet neexistující metody (např. InitializeGame, HracVylozeny, PocitacVylozeny) nebo měnit názvy proměnných a polí (balicek, odhazovaciBalicek, rukaHrac, rukaPocitac, stul, jeVylozenyHrac, jeVylozenyPocitac).");
-            promptBuilder.AppendLine("- TVRDÝ ZÁKAZ mazat existující volání pomocných metod (např. VypisStolyPouze()), funkční větve, podmínky nebo ošetření vstupů, pokud to zadání výslovně nepožaduje.");
-            promptBuilder.AppendLine("- TVRDÝ ZÁKAZ vkládat zástupné komentáře ('// ...', '// zbytek...', '// TODO', '// Initialize the game') nebo vynechávat implementaci.");
+            promptBuilder.AppendLine("- Vrať POUZE upravenou metodu přesně podle 'Popis kroku'. TVRDĚ ZAKÁZÁNO vracet celý soubor, namespace, deklaraci třídy, jinou metodu nebo kostru souboru.");
+            promptBuilder.AppendLine("- TVRDÝ ZÁKAZ přejmenovávat třídu, měnit namespace, vymýšlet neexistující metody nebo měnit názvy existujících proměnných a polí v aktuálním kódu.");
+            promptBuilder.AppendLine("- TVRDÝ ZÁKAZ mazat existující volání metod, funkční větve, podmínky nebo ošetření vstupů, pokud to zadání výslovně nepožaduje.");
+            promptBuilder.AppendLine("- TVRDÝ ZÁKAZ vkládat zástupné komentáře ('// ...', '// zbytek...', '// TODO') nebo vynechávat implementaci.");
             promptBuilder.AppendLine("- TVRDÝ ZÁKAZ vracet omluvy, vysvětlování nebo otázky místo upraveného kódu.");
-            promptBuilder.AppendLine("- GRAMATIKA A TERMINOLOGIE V ČEŠTINĚ: Veškeré výpisy, hlášky a komentáře MUSÍ být gramaticky správné, spisovné/srozumitelné, se správnými rody, shodou podmětu s přísudkem, bez překlepů, bez pletení pojmů (odhazovací balíček/kopa není stůl) a bez míchání vykání s tykáním.");
+            promptBuilder.AppendLine("- GRAMATIKA A TERMINOLOGIE V ČEŠTINĚ: Veškeré výpisy, hlášky a komentáře MUSÍ být gramaticky správné, spisovné/srozumitelné, se správnými rody, shodou podmětu s přísudkem, bez překlepů, bez záměny pojmů a bez míchání vykání s tykáním.");
             promptBuilder.AppendLine();
             promptBuilder.AppendLine("Vrať POUZE upravenou metodu uvnitř jednoho kódového bloku (```csharp). Žádný okolní text ani zbytek souboru.");
         }
@@ -231,13 +233,13 @@ public class FactoryOrchestrator
             }
 
             promptBuilder.AppendLine();
-            promptBuilder.AppendLine("REŽIM RLHF — POUZE POŽADOVANÝ PŘÍRŮSTEK / ÚPRAVA (BEZ CELÉHO SOUBORU):");
+            promptBuilder.AppendLine("REŽIM RLHF — POUZE POŽADOVANÝ PŘÍRŮSTEK / ÚPRAVA:");
             promptBuilder.AppendLine("- Vrať POUZE ten konkrétní úsek, metodu nebo doplněk, který má být přidán nebo upraven podle 'Popis kroku'. TVRDĚ ZAKÁZÁNO generovat zbytečně celý soubor nebo přepisovat nedotčené části.");
             promptBuilder.AppendLine("- TVRDÝ ZÁKAZ přejmenovávat třídu, měnit namespace, mazat existující metody nebo vymýšlet nové cizí metody mimo zadání.");
             promptBuilder.AppendLine("- Zachovej podpisy metod, názvy proměnných i logiku, které nejsou předmětem 'Popis kroku'.");
             promptBuilder.AppendLine("- TVRDÝ ZÁKAZ vkládat zástupné komentáře ('// ...', '// zbytek...', '// TODO') nebo zkrácené kostry třídy.");
             promptBuilder.AppendLine("- TVRDÝ ZÁKAZ vracet omluvy, vysvětlování nebo otázky místo kódu.");
-            promptBuilder.AppendLine("- GRAMATIKA A TERMINOLOGIE V ČEŠTINĚ: Veškeré výpisy, hlášky a komentáře MUSÍ být gramaticky správné, spisovné/srozumitelné, se správnými rody, shodou podmětu s přísudkem, bez překlepů, bez pletení pojmů a bez míchání vykání s tykáním.");
+            promptBuilder.AppendLine("- GRAMATIKA A TERMINOLOGIE V ČEŠTINĚ: Veškeré výpisy, hlášky a komentáře MUSÍ být gramaticky správné, spisovné/srozumitelné, se správnými rody, shodou podmětu s přísudkem, bez překlepů, bez záměny pojmů a bez míchání vykání s tykáním.");
             promptBuilder.AppendLine();
             promptBuilder.AppendLine("Vrať POUZE požadovaný kód uvnitř jednoho kódového bloku (```csharp). Nedělej zkrácené výpustky celého souboru.");
         }
@@ -274,7 +276,7 @@ public class FactoryOrchestrator
         string vygenerovanyFragment = VytahniPrvniKodovyBlok(odpoved.ToString());
         string vyslednyObsah = stavajiciObsah != null && !string.IsNullOrWhiteSpace(puvodniMetoda) && !string.IsNullOrWhiteSpace(cilovaMetoda)
             ? NahradBlokMetodyVSouboru(stavajiciObsah, cilovaMetoda, vygenerovanyFragment, krok.Popis, prubehCallback)
-            : OverBezpecnostCelehoSouboru(stavajiciObsah, vygenerovanyFragment, prubehCallback);
+            : OverBezpecnostCelehoSouboru(stavajiciObsah, vygenerovanyFragment, krok.Popis, prubehCallback);
 
         krok.NavrzenyObsah = vyslednyObsah;
         return vyslednyObsah;
@@ -316,7 +318,7 @@ public class FactoryOrchestrator
 
         StringBuilder promptBuilder = new();
         promptBuilder.AppendLine($"Proveď přísný RLHF audit navrženého obsahu souboru pro projekt \"{workspace.NazevProjektu}\".");
-        promptBuilder.AppendLine("POVinný jazyk odpovědi: VÝHRADNĚ ČEŠTINA (tvrdý zákaz anglických nadpisů a vět typu 'Explanation of Changes', 'Method Refactoring', 'Error Handling').");
+        promptBuilder.AppendLine("Povinný jazyk odpovědi: VÝHRADNĚ ČEŠTINA (tvrdý zákaz anglických nadpisů a vět typu 'Explanation of Changes', 'Method Refactoring', 'Error Handling').");
         promptBuilder.AppendLine($"Původní zadání: {plan.Zadani}");
         promptBuilder.AppendLine($"Cílový soubor: {krok.CilovySoubor}");
         promptBuilder.AppendLine($"Popis kroku: {krok.Popis}");
@@ -378,12 +380,12 @@ public class FactoryOrchestrator
 
         promptBuilder.AppendLine();
         promptBuilder.AppendLine("Krutě penalizuj (označ jako SELHÁNÍ / K DOPRACOVÁNÍ) POUZE tehdy, když v dodaném kódu skutečně nastane:");
-        promptBuilder.AppendLine("- přepsání celého souboru na jinou třídu nebo namespace (např. CardGame místo HerniLogika),");
+        promptBuilder.AppendLine("- přepsání souboru na jiný název třídy nebo namespace oproti původnímu kódu,");
         promptBuilder.AppendLine("- zástupné komentáře typu '// ...' nebo vynechaná těla metod,");
-        promptBuilder.AppendLine("- smazání existujících metod nebo volání pomocných metod (např. zmizelé VypisStolyPouze() uvnitř VypisStavHrace()),");
+        promptBuilder.AppendLine("- smazání existujících metod nebo volání metod, které v původním kódu byly,");
         promptBuilder.AppendLine("- přejmenování nebo vymyšlení proměnných, polí či metod oproti dodanému kódu,");
         promptBuilder.AppendLine("- chyby kompilace, nedefinované proměnné, chybějící nullability nebo rozbité okrajové případy,");
-        promptBuilder.AppendLine("- gramatické chyby, překlepy, pletení pojmů nebo míchání vykání a tykání v českých výpisech.");
+        promptBuilder.AppendLine("- gramatické chyby, překlepy, záměna pojmů nebo míchání vykání a tykání v českých výpisech.");
         promptBuilder.AppendLine();
         promptBuilder.AppendLine("PRAVIDLA PRO PSANÍ AUDITU (DŮLEŽITÉ):");
         promptBuilder.AppendLine("- Reaguj PŘESNĚ a POUZE na to, co je v zadaném rozsahu skutečně změněno nebo chybí.");
@@ -466,7 +468,7 @@ public class FactoryOrchestrator
             Popis kroku: {{{krok.Popis}}}
 
             Urči přesně:
-            1. Co je hlavním cílem úpravy (a čeho se nesmí dotknout – žádné přepisování třídy, žádné mazání volání pomocných metod ani přejmenovávání proměnných).
+            1. Co je hlavním cílem úpravy (a čeho se nesmí dotknout – žádné přepisování třídy, žádné mazání volání metod ani přejmenovávání proměnných).
             2. Jaké přesné zadání předáváš jazykovému hlídači ({{{roleModely.JazykModel}}}) a hlavnímu kodérovi ({{{roleModely.KoderModel}}}).
             3. Jaká kritéria musí splnit finální výsledek při závěrečné kontrole.
             """;
@@ -497,7 +499,7 @@ public class FactoryOrchestrator
             Připrav stručné pokyny pro české texty, výpisy, hlášky a komentáře:
             - gramatika, rody, shoda podmětu s přísudkem, bez překlepů,
             - jednotné oslovení (nekřížit vykání a tykání),
-            - přesná terminologie (např. neplést odhazovací balíček/kopu se stolem).
+            - přesná terminologie v souladu s projektem.
             """;
 
         await OllamaClient.PosliDotazStreamovaneAsync(
@@ -577,7 +579,7 @@ public class FactoryOrchestrator
             ```
 
             Reaguj přesně jen na to, co je v zadaném kódu skutečně přítomno nebo změněno:
-            - zda nezmizela žádná existující metoda nebo volání pomocné metody (např. VypisStolyPouze()),
+            - zda nezmizela žádná existující metoda nebo volání metody z původního kódu,
             - zda nedošlo k přejmenování třídy, proměnných nebo vložení zástupných komentářů '// ...',
             - prázdné/neplatné vstupy a mezní indexy kolekcí (např. prázdný seznam / .Last()),
             - stručný seznam případných rizik nebo oprav v češtině (pouze reálně zjištěné nálezy, neopisuj kontrolní body jako smyšlené chyby).
@@ -791,7 +793,11 @@ public class FactoryOrchestrator
         return string.Join("\n", varovani);
     }
 
-    private static string OverBezpecnostCelehoSouboru(string? puvodniSoubor, string vygenerovanyFragment, Action<string>? prubehCallback)
+    private static string OverBezpecnostCelehoSouboru(
+        string? puvodniSoubor,
+        string vygenerovanyFragment,
+        string popisKroku,
+        Action<string>? prubehCallback)
     {
         if (string.IsNullOrWhiteSpace(puvodniSoubor))
         {
@@ -800,8 +806,29 @@ public class FactoryOrchestrator
 
         if (Regex.IsMatch(vygenerovanyFragment, @"//\s*\.\.\."))
         {
-            prubehCallback?.Invoke("\n[POJISTKA TOVÁRNY]: Model vrátil zkrácenou kostru se zástupnými '// ...'. Původní soubor nebyl přepsán.\n");
+            prubehCallback?.Invoke("\n[POJISTKA TOVÁRNY]: Model vrátil zástupný komentář '// ...'. Původní soubor nebyl přepsán.\n");
             return puvodniSoubor;
+        }
+
+        Match puvodniTrida = Regex.Match(puvodniSoubor, @"\bclass\s+([A-Za-z_][A-Za-z0-9_]*)");
+        Match novaTrida = Regex.Match(vygenerovanyFragment, @"\bclass\s+([A-Za-z_][A-Za-z0-9_]*)");
+        if (puvodniTrida.Success && novaTrida.Success && puvodniTrida.Groups[1].Value != novaTrida.Groups[1].Value)
+        {
+            prubehCallback?.Invoke($"\n[POJISTKA TOVÁRNY]: Model změnil třídu z '{puvodniTrida.Groups[1].Value}' na '{novaTrida.Groups[1].Value}'. Původní soubor byl zachován.\n");
+            return puvodniSoubor;
+        }
+
+        List<string> puvodniMetody = ExtrahujDeklaraceMetod(puvodniSoubor);
+        List<string> noveMetody = ExtrahujDeklaraceMetod(vygenerovanyFragment);
+        foreach (string metoda in puvodniMetody)
+        {
+            if (!noveMetody.Contains(metoda) &&
+                !popisKroku.Contains($"odstranit {metoda}", StringComparison.OrdinalIgnoreCase) &&
+                !popisKroku.Contains($"smazat {metoda}", StringComparison.OrdinalIgnoreCase))
+            {
+                prubehCallback?.Invoke($"\n[POJISTKA TOVÁRNY]: Ve výstupu chybí existující metoda '{metoda}()'. Původní soubor byl zachován.\n");
+                return puvodniSoubor;
+            }
         }
 
         return vygenerovanyFragment;
@@ -809,7 +836,7 @@ public class FactoryOrchestrator
 
     private static (int StartIndex, int EndIndex)? NajdiRozsahBlokuMetody(string kod, string nazevMetody)
     {
-        string vzor = $@"\b(?:public|private|internal|protected|static|async|virtual|override|sealed|partial|new|\s)+[A-Za-z0-9_<>,\[\]\?\.]+\s+{Regex.Escape(nazevMetody)}\s*\([^\)]*\)";
+        string vzor = $@"\b(?:public|private|internal|protected|static|async|virtual|override|sealed|partial|new|\s)+[A-Za-z0-9_<>,\[\]\?\.\s]+\s+{Regex.Escape(nazevMetody)}\s*\([^\)]*\)";
         Match podpis = Regex.Match(kod, vzor, RegexOptions.Multiline);
         if (!podpis.Success)
         {
@@ -953,39 +980,43 @@ public class FactoryOrchestrator
                 continue;
             }
 
-            try
+            string[] pokusy = [kandidat, OpravNeplatneEscapeSekvenceVJsonu(kandidat)];
+            foreach (string pokus in pokusy)
             {
-                FactoryPlans? nactenyPlan = JsonSerializer.Deserialize<FactoryPlans>(kandidat, JsonVystupniNastaveni);
-                if (nactenyPlan != null && (!string.IsNullOrWhiteSpace(nactenyPlan.ShrnutiAnalyzy) || (nactenyPlan.Kroky != null && nactenyPlan.Kroky.Count > 0)))
+                try
                 {
-                    nactenyPlan.Zadani = puvodniZadani;
-                    nactenyPlan.Kroky ??= [];
-
-                    for (int i = 0; i < nactenyPlan.Kroky.Count; i++)
+                    FactoryPlans? nactenyPlan = JsonSerializer.Deserialize<FactoryPlans>(pokus, JsonVystupniNastaveni);
+                    if (nactenyPlan != null && (!string.IsNullOrWhiteSpace(nactenyPlan.ShrnutiAnalyzy) || (nactenyPlan.Kroky != null && nactenyPlan.Kroky.Count > 0)))
                     {
-                        FactorySteps krok = nactenyPlan.Kroky[i];
-                        if (krok.Poradi <= 0)
+                        nactenyPlan.Zadani = puvodniZadani;
+                        nactenyPlan.Kroky ??= [];
+
+                        for (int i = 0; i < nactenyPlan.Kroky.Count; i++)
                         {
-                            krok.Poradi = i + 1;
+                            FactorySteps krok = nactenyPlan.Kroky[i];
+                            if (krok.Poradi <= 0)
+                            {
+                                krok.Poradi = i + 1;
+                            }
+
+                            if (!string.IsNullOrWhiteSpace(krok.CilovySoubor) && workspace != null && workspace.RelativniCestySouboru.Count > 0)
+                            {
+                                krok.CilovySoubor = NormalizujRelativniCestu(krok.CilovySoubor, workspace);
+                            }
                         }
 
-                        if (!string.IsNullOrWhiteSpace(krok.CilovySoubor) && workspace != null && workspace.RelativniCestySouboru.Count > 0)
+                        if (string.IsNullOrWhiteSpace(nactenyPlan.ShrnutiAnalyzy))
                         {
-                            krok.CilovySoubor = NormalizujRelativniCestu(krok.CilovySoubor, workspace);
+                            nactenyPlan.ShrnutiAnalyzy = $"Připraven plán s {nactenyPlan.Kroky.Count} kroky.";
                         }
-                    }
 
-                    if (string.IsNullOrWhiteSpace(nactenyPlan.ShrnutiAnalyzy))
-                    {
-                        nactenyPlan.ShrnutiAnalyzy = $"Připraven plán s {nactenyPlan.Kroky.Count} kroky.";
+                        return nactenyPlan;
                     }
-
-                    return nactenyPlan;
                 }
-            }
-            catch (JsonException)
-            {
-                // Zkus dalšího kandidáta JSONu nebo fallback
+                catch (JsonException)
+                {
+                    // Zkus další variantu nebo kandidáta JSONu
+                }
             }
         }
 
@@ -996,6 +1027,11 @@ public class FactoryOrchestrator
             ShrnutiAnalyzy = string.IsNullOrWhiteSpace(cistyText) ? "Analýza nevrátila žádný text." : cistyText,
             Kroky = []
         };
+    }
+
+    private static string OpravNeplatneEscapeSekvenceVJsonu(string json)
+    {
+        return Regex.Replace(json, @"\\(?![""\\/bfnrtu])", @"\\");
     }
 
     private static string NormalizujRelativniCestu(string zadanaCesta, WorkspaceInfo workspace)
@@ -1029,9 +1065,7 @@ public class FactoryOrchestrator
         string nazevSouboru = Path.GetFileName(normalizovana);
         if (!string.IsNullOrWhiteSpace(nazevSouboru))
         {
-            List<string> shodyPodleNazvu = workspace.RelativniCestySouboru
-                .Where(r => string.Equals(Path.GetFileName(r), nazevSouboru, StringComparison.OrdinalIgnoreCase))
-                .ToList();
+            List<string> shodyPodleNazvu = [.. workspace.RelativniCestySouboru.Where(r => string.Equals(Path.GetFileName(r), nazevSouboru, StringComparison.OrdinalIgnoreCase))];
             if (shodyPodleNazvu.Count == 1)
             {
                 return shodyPodleNazvu[0];
