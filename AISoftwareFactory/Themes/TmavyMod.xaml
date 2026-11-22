@@ -1,0 +1,446 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- ===== BARVY ===== -->
+    <SolidColorBrush x:Key="PozadiOkna" Color="#11111B" />
+    <SolidColorBrush x:Key="PozadiKarty" Color="#181825" />
+    <SolidColorBrush x:Key="PozadiChatu" Color="#1E1E2E" />
+    <SolidColorBrush x:Key="PozadiPromptu" Color="#181825" />
+    <SolidColorBrush x:Key="PozadiPrvku" Color="#2A2A3C" />
+    <SolidColorBrush x:Key="PozadiTlacitka" Color="#45475A" />
+    <SolidColorBrush x:Key="PozadiTlacitkaHover" Color="#585B70" />
+    <SolidColorBrush x:Key="PozadiTlacitkaPressed" Color="#6C7086" />
+    <SolidColorBrush x:Key="ZvyrazneniPolozky" Color="#3E3E52"/>
+    <SolidColorBrush x:Key="TextBarva" Color="#F2F4F8" />
+    <SolidColorBrush x:Key="TextBarvaSekundarni" Color="#BAC2DE" />
+    <SolidColorBrush x:Key="OhraniceniBarva" Color="#585B70" />
+    <SolidColorBrush x:Key="PozadiBublinyAI" Color="#2D2D30"/>
+    <SolidColorBrush x:Key="PozadiBublinyUzivatele" Color="#264F78"/>
+    <SolidColorBrush x:Key="PozadiBoxu" Color="#2A2A3C" />
+    <SolidColorBrush x:Key="OhraniceniBoxu" Color="#585B70" />
+    <SolidColorBrush x:Key="{x:Static SystemColors.ControlLightBrushKey}" Color="#181825" />
+    
+    <!-- ===== CHECKBOX ===== -->
+    <Style TargetType="CheckBox">
+        <Setter Property="Foreground" Value="{DynamicResource TextBarva}"/>
+        <Setter Property="Background" Value="{DynamicResource PozadiBoxu}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource OhraniceniBoxu}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="CheckBox">
+                    <Grid x:Name="templateRoot" Background="Transparent" SnapsToDevicePixels="True">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Border x:Name="checkBoxBorder"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            HorizontalAlignment="Left" VerticalAlignment="Top"
+                            Margin="0,2,0,0" Width="14" Height="14">
+                            <Path x:Name="checkmark"
+                              Data="M 2,5 L 5,8 L 10,2"
+                              Stroke="{TemplateBinding Foreground}"
+                              StrokeThickness="2" Visibility="Collapsed"/>
+                        </Border>
+                        <ContentPresenter x:Name="contentPresenter"
+                                      Grid.Column="1" Focusable="False"
+                                      HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      Margin="{TemplateBinding Padding}"
+                                      RecognizesAccessKey="True"
+                                      SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"
+                                      VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="true">
+                            <Setter TargetName="checkmark" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="true">
+                            <Setter TargetName="checkBoxBorder" Property="Background" Value="{DynamicResource PozadiBoxu}"/>
+                            <Setter TargetName="checkBoxBorder" Property="BorderBrush" Value="{DynamicResource TextBarva}"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="false">
+                            <Setter TargetName="templateRoot" Property="Opacity" Value="0.5"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ===== TLAČÍTKO (vlastní šablona = žádný systémový hover) ===== -->
+    <Style TargetType="Button">
+        <Setter Property="Background" Value="{DynamicResource PozadiTlacitka}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextBarva}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource OhraniceniBarva}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Padding" Value="8,4"/>
+        <Setter Property="Margin" Value="2"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Bd"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="4"
+                            SnapsToDevicePixels="True">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                                          TextElement.Foreground="{TemplateBinding Foreground}"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource PozadiTlacitkaHover}"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource PozadiTlacitkaPressed}"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Bd" Property="Opacity" Value="0.5"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ===== TEXTBOX ===== -->
+    <Style TargetType="TextBox">
+        <Setter Property="Background" Value="{DynamicResource PozadiPrvku}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextBarva}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource OhraniceniBarva}"/>
+        <Setter Property="CaretBrush" Value="{DynamicResource TextBarva}"/>
+        <Setter Property="SelectionBrush" Value="{DynamicResource ZvyrazneniPolozky}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TextBox">
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="4">
+                        <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}"/>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ===== LISTBOX ===== -->
+    <Style TargetType="ListBox">
+        <Setter Property="Background" Value="{DynamicResource PozadiPrvku}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextBarva}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource OhraniceniBarva}"/>
+    </Style>
+    <Style TargetType="ListBoxItem">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextBarva}"/>
+        <Style.Triggers>
+            <Trigger Property="IsSelected" Value="True">
+                <Setter Property="Background" Value="{DynamicResource ZvyrazneniPolozky}"/>
+                <Setter Property="Foreground" Value="{DynamicResource TextBarva}"/>
+            </Trigger>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{DynamicResource PozadiTlacitkaHover}"/>
+                <Setter Property="Foreground" Value="{DynamicResource TextBarva}"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- ===== COMBOBOXITEM (položky v rozevřené nabídce) ===== -->
+    <Style TargetType="ComboBoxItem">
+        <Setter Property="Background" Value="{DynamicResource PozadiKarty}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBarva}" />
+        <Setter Property="Padding" Value="6,4" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ComboBoxItem">
+                    <Border x:Name="Bd"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter x:Name="Cp" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                          TextElement.Foreground="{DynamicResource TextBarva}"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsHighlighted" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ZvyrazneniPolozky}" />
+                            <Setter TargetName="Cp" Property="TextElement.Foreground" Value="{DynamicResource TextBarva}" />
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource PozadiTlacitka}" />
+                            <Setter TargetName="Cp" Property="TextElement.Foreground" Value="{DynamicResource TextBarva}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ===== COMBOBOX (zavřená roleta) ===== -->
+    <Style TargetType="ComboBox">
+        <Setter Property="Background" Value="{DynamicResource PozadiPrvku}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBarva}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource OhraniceniBarva}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="6,4" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ComboBox">
+                    <Grid x:Name="MainGrid" SnapsToDevicePixels="true">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="20" />
+                        </Grid.ColumnDefinitions>
+                        <Popup x:Name="PART_Popup"
+                               AllowsTransparency="true"
+                               Grid.ColumnSpan="2"
+                               IsOpen="{TemplateBinding IsDropDownOpen}"
+                               Margin="1"
+                               PopupAnimation="{DynamicResource {x:Static SystemParameters.ComboBoxPopupAnimationKey}}"
+                               Placement="Bottom">
+                            <Border x:Name="DropDownBorder"
+                                    Background="{DynamicResource PozadiKarty}"
+                                    BorderBrush="{DynamicResource OhraniceniBarva}"
+                                    BorderThickness="1"
+                                    MinWidth="{Binding ActualWidth, ElementName=MainGrid}"
+                                    MaxHeight="{TemplateBinding MaxDropDownHeight}">
+                                <ScrollViewer x:Name="DropDownScrollViewer">
+                                    <Grid RenderOptions.ClearTypeHint="Enabled">
+                                        <ItemsPresenter x:Name="ItemsPresenter" KeyboardNavigation.DirectionalNavigation="Contained" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+                                    </Grid>
+                                </ScrollViewer>
+                            </Border>
+                        </Popup>
+                        <ToggleButton x:Name="ToggleBtn" Grid.ColumnSpan="2"
+                                      Background="{TemplateBinding Background}"
+                                      BorderBrush="{TemplateBinding BorderBrush}"
+                                      BorderThickness="{TemplateBinding BorderThickness}"
+                                      IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                      Padding="{TemplateBinding Padding}">
+                            <ToggleButton.Template>
+                                <ControlTemplate TargetType="ToggleButton">
+                                    <Border Background="{TemplateBinding Background}"
+                                            BorderBrush="{TemplateBinding BorderBrush}"
+                                            BorderThickness="{TemplateBinding BorderThickness}"/>
+                                </ControlTemplate>
+                            </ToggleButton.Template>
+                        </ToggleButton>
+                        <ContentPresenter Grid.Column="0"
+                                          IsHitTestVisible="False"
+                                          Margin="{TemplateBinding Padding}"
+                                          Content="{TemplateBinding SelectionBoxItem}"
+                                          ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                          ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
+                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                          TextElement.Foreground="{TemplateBinding Foreground}" />
+                        <Path Grid.Column="1"
+                              Data="M 0 0 L 4 4 L 8 0 Z"
+                              Fill="{TemplateBinding Foreground}"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Center"
+                              IsHitTestVisible="False" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- =====  SCROLLBAR ===== -->
+   
+    <!-- Prázdný styl pro plochy kolem jezdce, aby neházel chyby -->
+    <Style x:Key="ZadnyPageButton" TargetType="RepeatButton">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RepeatButton">
+                    <Border Background="Transparent" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Vzhled samotného posuvného jezdce (Thumb) -->
+    <Style x:Key="KorekniThumb" TargetType="Thumb">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Thumb">
+                    <Border Background="{DynamicResource OhraniceniBarva}" CornerRadius="2" Margin="2"/>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 1. ČISTĚ VERTIKÁLNÍ ŠABLONA (Pouze řádky) -->
+    <ControlTemplate x:Key="VertikalniScrollBarTemplate" TargetType="ScrollBar">
+        <Grid Background="{DynamicResource PozadiKarty}" Width="16">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="16"/>
+                <!-- Horní šipka -->
+                <RowDefinition Height="*"/>
+                <!-- Prostor pro jezdec -->
+                <RowDefinition Height="16"/>
+                <!-- Spodní šipka -->
+            </Grid.RowDefinitions>
+
+            <!-- Tlačítko NAHORU -->
+            <RepeatButton Grid.Row="0" Command="{x:Static ScrollBar.LineUpCommand}" Height="16" Width="16" Background="{DynamicResource PozadiKarty}" BorderBrush="Transparent">
+                <RepeatButton.Template>
+                    <ControlTemplate TargetType="RepeatButton">
+                        <Border Background="{TemplateBinding Background}">
+                            <Path Data="M 3,10 L 8,5 L 13,10" Stroke="{DynamicResource TextBarva}" StrokeThickness="1.5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </RepeatButton.Template>
+            </RepeatButton>
+
+            <!-- Dráha posuvníku -->
+            <Track x:Name="PART_Track" Grid.Row="1" IsDirectionReversed="true">
+                <Track.DecreaseRepeatButton>
+                    <RepeatButton Command="{x:Static ScrollBar.PageUpCommand}" Style="{StaticResource ZadnyPageButton}"/>
+                </Track.DecreaseRepeatButton>
+                <Track.Thumb>
+                    <Thumb Style="{StaticResource KorekniThumb}"/>
+                </Track.Thumb>
+                <Track.IncreaseRepeatButton>
+                    <RepeatButton Command="{x:Static ScrollBar.PageDownCommand}" Style="{StaticResource ZadnyPageButton}"/>
+                </Track.IncreaseRepeatButton>
+            </Track>
+
+            <!-- Tlačítko DOLŮ -->
+            <RepeatButton Grid.Row="2" Command="{x:Static ScrollBar.LineDownCommand}" Height="16" Width="16" Background="{DynamicResource PozadiKarty}" BorderBrush="Transparent">
+                <RepeatButton.Template>
+                    <ControlTemplate TargetType="RepeatButton">
+                        <Border Background="{TemplateBinding Background}">
+                            <Path Data="M 3,6 L 8,11 L 13,6" Stroke="{DynamicResource TextBarva}" StrokeThickness="1.5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </RepeatButton.Template>
+            </RepeatButton>
+        </Grid>
+    </ControlTemplate>
+
+    <!-- 2. ČISTĚ HORIZONTÁLNÍ ŠABLONA (Pouze sloupce) -->
+    <ControlTemplate x:Key="HorizontalniScrollBarTemplate" TargetType="ScrollBar">
+        <Grid Background="{DynamicResource PozadiKarty}" Height="16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="16"/>
+                <!-- Levá šipka -->
+                <ColumnDefinition Width="*"/>
+                <!-- Prostor pro jezdec -->
+                <ColumnDefinition Width="16"/>
+                <!-- Pravá šipka -->
+            </Grid.ColumnDefinitions>
+
+            <!-- Tlačítko DOLEVA -->
+            <RepeatButton Grid.Column="0" Command="{x:Static ScrollBar.LineLeftCommand}" Height="16" Width="16" Background="{DynamicResource PozadiKarty}" BorderBrush="Transparent">
+                <RepeatButton.Template>
+                    <ControlTemplate TargetType="RepeatButton">
+                        <Border Background="{TemplateBinding Background}">
+                            <Path Data="M 10,3 L 5,8 L 10,13" Stroke="{DynamicResource TextBarva}" StrokeThickness="1.5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </RepeatButton.Template>
+            </RepeatButton>
+
+            <!-- Dráha posuvníku -->
+            <Track x:Name="PART_Track" Grid.Column="1">
+                <Track.DecreaseRepeatButton>
+                    <RepeatButton Command="{x:Static ScrollBar.PageLeftCommand}" Style="{StaticResource ZadnyPageButton}"/>
+                </Track.DecreaseRepeatButton>
+                <Track.Thumb>
+                    <Thumb Style="{StaticResource KorekniThumb}"/>
+                </Track.Thumb>
+                <Track.IncreaseRepeatButton>
+                    <RepeatButton Command="{x:Static ScrollBar.PageRightCommand}" Style="{StaticResource ZadnyPageButton}"/>
+                </Track.IncreaseRepeatButton>
+            </Track>
+
+            <!-- Tlačítko DOPRAVA -->
+            <RepeatButton Grid.Column="2" Command="{x:Static ScrollBar.LineRightCommand}" Height="16" Width="16" Background="{DynamicResource PozadiKarty}" BorderBrush="Transparent">
+                <RepeatButton.Template>
+                    <ControlTemplate TargetType="RepeatButton">
+                        <Border Background="{TemplateBinding Background}">
+                            <Path Data="M 6,3 L 11,8 L 6,13" Stroke="{DynamicResource TextBarva}" StrokeThickness="1.5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </RepeatButton.Template>
+            </RepeatButton>
+        </Grid>
+    </ControlTemplate>
+
+    <!-- Spojovací styl, který správně rozdělí vertikální a horizontální chování -->
+    <Style TargetType="ScrollBar">
+        <Setter Property="Background" Value="{DynamicResource PozadiKarty}"/>
+        <Setter Property="BorderBrush" Value="Transparent"/>
+        <Setter Property="Width" Value="16"/>
+        <Setter Property="Height" Value="16"/>
+        <Setter Property="Template" Value="{StaticResource VertikalniScrollBarTemplate}"/>
+        <Style.Triggers>
+            <Trigger Property="Orientation" Value="Horizontal">
+                <Setter Property="Template" Value="{StaticResource HorizontalScrollBarTemplate}"/>
+                <Setter Property="Width" Value="Auto"/>
+            </Trigger>
+            <Trigger Property="Orientation" Value="Vertical">
+                <Setter Property="Template" Value="{StaticResource VertikalniScrollBarTemplate}"/>
+                <Setter Property="Height" Value="Auto"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Globální styl pro ScrollViewer, který správně uspořádá prvky a schová bílý čtverec -->
+    <Style TargetType="ScrollViewer">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ScrollViewer">
+                    <Grid Background="{TemplateBinding Background}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Obsah ListBoxu/TextBoxu -->
+                        <ScrollContentPresenter Grid.Row="0" Grid.Column="0"
+                                                Content="{TemplateBinding Content}"
+                                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                CanContentScroll="{TemplateBinding CanContentScroll}"
+                                                Margin="{TemplateBinding Padding}"/>
+
+                        <!-- Vertikální lišta napravo -->
+                        <ScrollBar x:Name="PART_VerticalScrollBar"
+                                   Grid.Row="0" Grid.Column="1"
+                                   Value="{TemplateBinding VerticalOffset}"
+                                   Maximum="{TemplateBinding ScrollableHeight}"
+                                   ViewportSize="{TemplateBinding ViewportHeight}"
+                                   Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}"/>
+
+                        <!-- Horizontální lišta dole -->
+                        <ScrollBar x:Name="PART_HorizontalScrollBar"
+                                   Grid.Row="1" Grid.Column="0"
+                                   Orientation="Horizontal"
+                                   Value="{TemplateBinding HorizontalOffset}"
+                                   Maximum="{TemplateBinding ScrollableWidth}"
+                                   ViewportSize="{TemplateBinding ViewportWidth}"
+                                   Visibility="{TemplateBinding ComputedHorizontalScrollBarVisibility}"/>
+
+                        <!-- Tento prvek přebarví ten bílý čtverec v rohu na barvu pozadí aplikace -->
+                        <Rectangle Grid.Row="1" Grid.Column="1" Fill="{DynamicResource PozadiKarty}"/>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>
