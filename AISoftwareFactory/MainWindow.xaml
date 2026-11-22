@@ -75,7 +75,7 @@
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
-        <!-- LEVÝ PANEL - Nastavení, Pracovní prostor, Továrna, RAG a Dokument -->
+        <!-- LEVÝ PANEL - Nastavení, Pracovní prostor, Továrna a Obrázek -->
         <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto" Margin="0,0,10,0">
             <StackPanel>
                 <!-- NASTAVENÍ TOVÁRNY -->
@@ -119,41 +119,8 @@
                     </StackPanel>
                 </GroupBox>
 
-                <!-- LOKÁLNÍ ZNALOSTNÍ BÁZE (RAG) -->
-                <GroupBox Header="🔍 Lokální znalostní báze (RAG)" Foreground="{DynamicResource TextBarva}" BorderBrush="{DynamicResource OhraniceniBarva}" Margin="0,0,0,10" Padding="8">
-                    <StackPanel>
-                        <TextBlock Text="Složky k indexaci (fronta, max. 10):" FontWeight="Bold" Margin="0,0,0,4"/>
-                        <ListBox x:Name="LstSlozky" Height="75" Margin="0,0,0,6"/>
-
-                        <Grid Margin="0,0,0,6">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-                            <Button x:Name="BtnPridatSlozkuDoSeznamu" Content="➕ Přidat složku" Grid.Column="0" Click="BtnPridatSlozkuDoSeznamu_Click" Margin="0,0,3,0"/>
-                            <Button x:Name="BtnOdebratSlozkuZeSeznamu" Content="➖ Odebrat složku" Grid.Column="1" Click="BtnOdebratSlozkuZeSeznamu_Click" Margin="3,0,0,0"/>
-                        </Grid>
-
-                        <Grid Margin="0,0,0,8">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-                            <Button x:Name="BtnPridatDoIndexu" Content="📁 Přidat do indexu" Grid.Column="0" Click="BtnPridatDoIndexu_Click" Margin="0,0,3,0"/>
-                            <Button x:Name="BtnVycistitAIndexovat" Content="🔄 Vyčistit a indexovat" Grid.Column="1" Click="BtnVycistitAIndexovat_Click" Margin="3,0,0,0"/>
-                        </Grid>
-
-                        <Button x:Name="BtnZrusitIndexaci" Content="⛔ Zrušit indexaci" Visibility="Collapsed" Click="BtnZrusitIndexaci_Click" Margin="0,0,0,8"/>
-
-                        <TextBlock x:Name="TxtStatusIndexu" Text="Načten uložený index z disku." TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource TextBarvaSekundarni}" Margin="0,0,0,8"/>
-
-                        <TextBlock Text="Již vyindexované složky v bázi:" FontWeight="Bold" Margin="0,4,0,4"/>
-                        <ListBox x:Name="LstVyindexovaneSlozky" Height="65"/>
-                    </StackPanel>
-                </GroupBox>
-
-                <!-- JEDNORÁZOVÝ DOKUMENT -->
-                <GroupBox Header="📄 Jednorázový dokument" Foreground="{DynamicResource TextBarva}" BorderBrush="{DynamicResource OhraniceniBarva}" Padding="8">
+                <!-- OBRÁZEK -->
+                <GroupBox Header="🖼 Obrázek (náhled / výstup)" Foreground="{DynamicResource TextBarva}" BorderBrush="{DynamicResource OhraniceniBarva}" Padding="8">
                     <StackPanel>
                         <Button x:Name="BtnVybratSoubor" Content="📁 Vybrat soubor" Click="BtnVybratSoubor_Click" Margin="0,0,0,6"/>
                         <StackPanel Orientation="Horizontal">
