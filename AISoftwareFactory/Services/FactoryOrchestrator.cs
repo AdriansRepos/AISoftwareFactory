@@ -39,7 +39,6 @@ public class FactoryOrchestrator
         string model,
         WorkspaceInfo workspace,
         string zadani,
-        RagEngine? ragEngine = null,
         Action<string>? prubehCallback = null)
     {
         if (!workspace.JePlatny)
@@ -63,21 +62,6 @@ public class FactoryOrchestrator
             kontextBuilder.AppendLine(workspace.ObsahEditorConfig);
         }
 
-        if (ragEngine != null && ragEngine.Count > 0)
-        {
-            List<TextChunk> chunky = await ragEngine.VyhledejRelevantniChunkyAsync(client, zadani);
-            if (chunky.Count > 0)
-            {
-                kontextBuilder.AppendLine();
-                kontextBuilder.AppendLine("Relevantní úryvky z RAG databáze:");
-                foreach (TextChunk chunk in chunky.Take(8))
-                {
-                    kontextBuilder.AppendLine($"--- {chunk.NázevSouboru} ---");
-                    kontextBuilder.AppendLine(chunk.Obsah);
-                }
-            }
-        }
-
         string uzivatelskyPrompt = $$"""
             Zadání pro AI Software Factory:
             {{{zadani}}}
@@ -91,7 +75,7 @@ public class FactoryOrchestrator
             2. Pokud zadání zmiňuje soubor, který v projektu neexistuje nebo se hledaná logika nachází v jiném souboru, MUSÍŠ to výslovně uvést v "ShrnutiAnalyzy": uveď přesný název/cestu ze zadání (včetně toho, že v projektu chybí nebo neodpovídá) A zároveň uveď přesný název a relativní cestu skutečného souboru v projektu.
             3. ZAKÁZÁNO plánovat přesouvání existující logiky, přejmenovávání veřejných/interních metod nebo přepisování celých tříd bez výslovného požadavku v zadání.
             4. ZAKÁZÁNO plánovat cizí prvky, domény nebo zástupné stuby, které nejsou v projektu a zadání (např. hp, mana, cizí třídy či metody z úryvků mimo projekt).
-            5. ZAKÁZÁNO přebírat z RAG databáze nebo z jiných souborů prvky, které odporují reálnému kódu projektu nebo zadání.
+            5. ZAKÁZÁNO přebírat z jiných souborů prvky, které odporují reálnému kódu projektu nebo zadání.
             6. GRAMATIKA A TERMINOLOGIE V ČEŠTINĚ: Všechny texty v "ShrnutiAnalyzy" i "Popis" MUSÍ být napsány gramaticky správnou, srozumitelnou a věcně přesnou češtinou (správné rody, shoda podmětu s přísudkem, bez překlepů a bez záměny pojmů – např. neplést odhazovací balíček/kopu se stolem).
             7. ZAKÁZÁNO vymýšlet si neexistující soubory jako záchranné řešení, když úkol lze splnit v existujícím souboru.
             8. Kdekoliv to jde, cíl kroku zúž na konkrétní metodu nebo blok místo přepisování celého souboru.
@@ -126,7 +110,7 @@ public class FactoryOrchestrator
                 odpoved.Append(chunk);
                 prubehCallback?.Invoke(chunk);
             },
-            mameRagKontext: ragEngine != null && ragEngine.Count > 0,
+            mameRagKontext: false,
             vlastniSystemovyPrompt: "Jsi architekt a plánovač projektu v C#. V této fázi NEGENERUJ C# kód ani kódové bloky. Odpovídej výhradně česky a vracej pouze čistý JSON plán podle zadání."
         );
 
@@ -445,7 +429,6 @@ public class FactoryOrchestrator
         WorkspaceService workspaceService,
         FactoryPlans plan,
         FactorySteps krok,
-        RagEngine? ragEngine = null,
         Action<string>? prubehCallback = null)
     {
         if (!workspace.JePlatny)
@@ -497,7 +480,7 @@ public class FactoryOrchestrator
                 zadaniSefa.Append(chunk);
                 prubehCallback?.Invoke(chunk);
             },
-            mameRagKontext: ragEngine != null && ragEngine.Count > 0,
+            mameRagKontext: false,
             vlastniSystemovyPrompt: "Jsi šéf vývojového cyklu. Piš stručně, věcně a výhradně česky. Nerozšiřuj zadání nad rámec požadavku."
         );
         LogSekce($"1. ZADÁNÍ ŠÉFA ({roleModely.SefModel})", zadaniSefa.ToString());
